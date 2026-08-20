@@ -5,13 +5,16 @@ build/
 dist/
 wheels/
 *.egg-info
+.ipynb_checkpoints/
 
 # Virtual environments
-.venv
+.venv/
 
 # Secrets
 .env
 
 # Excel lock/temp files
 **/~$*
-untitled-1.ipynb   
+
+# Temp notebooks
+Untitled-1.ipynb
