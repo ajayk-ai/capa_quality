@@ -21,6 +21,8 @@ Results are filterable and exportable from a local web UI.
 ## Quickstart
 
 ```bash
+uv init                                    # scaffold the project (pyproject.toml)
+uv venv                                    # create the virtual environment
 uv sync                                    # install dependencies
 cp .env.example .env                       # then paste your key into .env
 # GEMINI_API_KEY=...   (get one free at https://aistudio.google.com/apikey)
