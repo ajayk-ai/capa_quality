@@ -39,6 +39,16 @@ html, body, [class*="css"] {
     gap: 24px;
     flex-wrap: wrap;
 }
+.cq-hero-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    flex-shrink: 0;
+}
 .cq-hero-title {
     font-size: 1.65rem;
     font-weight: 700;

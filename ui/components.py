@@ -6,12 +6,18 @@ static markup around them.
 """
 from __future__ import annotations
 
+import base64
 import html
 from pathlib import Path
 
 import streamlit as st
 
 _ASSETS_DIR = Path(__file__).parent / "assets"
+
+
+def _image_data_uri(filename: str) -> str:
+    payload = base64.b64encode((_ASSETS_DIR / filename).read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{payload}"
 
 
 def inject_css() -> None:
@@ -24,8 +30,9 @@ def render_hero(title: str, subtitle: str, badges: list[str] | None = None) -> N
     st.markdown(
         f"""
         <div class="cq-hero">
+            <img class="cq-hero-logo" src="{_image_data_uri('bulllogo.png')}" alt="Bull logo" />
             <div>
-                <p class="cq-hero-title">🛠️ {html.escape(title)}</p>
+                <p class="cq-hero-title">{html.escape(title)}</p>
                 <p class="cq-hero-sub">{subtitle}</p>
             </div>
             <div class="cq-hero-badges">{badges_html}</div>
