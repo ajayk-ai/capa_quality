@@ -13,25 +13,18 @@ import logging
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
-from capa_quality.config import get_settings
+from capa_quality.config import get_settings, inject_truststore, require_api_key
 
 logger = logging.getLogger(__name__)
 
 
 def _get_embeddings_client(model: str | None = None):
-    import truststore
-    truststore.inject_into_ssl()
+    inject_truststore()
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-    settings = get_settings()
-    if not settings.api_key_configured:
-        raise RuntimeError(
-            "GEMINI_API_KEY is not set. Copy .env.example to .env and add your key "
-            "(https://aistudio.google.com/apikey)."
-        )
     return GoogleGenerativeAIEmbeddings(
-        model=model or settings.gemini_embedding_model,
-        google_api_key=settings.gemini_api_key,
+        model=model or get_settings().gemini_embedding_model,
+        google_api_key=require_api_key(),
     )
 
 

@@ -57,3 +57,26 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()
+
+
+def require_api_key() -> str:
+    """Returns the configured Gemini key, raising the standard setup error if
+    it's missing. Single source of truth for the key check used by every
+    LLM-touching module."""
+    settings = get_settings()
+    if not settings.api_key_configured:
+        raise RuntimeError(
+            "GEMINI_API_KEY is not set. Copy .env.example to .env and add your key "
+            "(https://aistudio.google.com/apikey)."
+        )
+    return settings.gemini_api_key
+
+
+def inject_truststore() -> None:
+    """Workaround for the corporate-proxy setup this runs behind: installs the
+    system trust store into Python's default SSL context so outbound HTTPS to
+    Gemini (via LangChain/google-genai) doesn't fail certificate validation.
+    Idempotent, safe to call before any Gemini client is constructed."""
+    import truststore
+
+    truststore.inject_into_ssl()

@@ -25,7 +25,7 @@ uv sync                                    # install dependencies
 cp .env.example .env                       # then paste your key into .env
 # GEMINI_API_KEY=...   (get one free at https://aistudio.google.com/apikey)
 
-uv run streamlit run app.py
+uv run streamlit run ui/app.py
 ```
 
 Open the URL Streamlit prints, upload a CSV/Excel file, pick the column that
@@ -54,10 +54,10 @@ behind it.
 
 | Path | Purpose |
 |---|---|
-| `app.py` | Streamlit UI — upload, configure, run, filter, export |
+| `ui/app.py` | Streamlit UI — upload, configure, run, filter, export (`uv run streamlit run ui/app.py`) |
 | `capa_quality/` | The hybrid pipeline package: text normalization, TF-IDF clustering, Gemini embeddings/classification (LangChain), config |
-| `ui/` | Presentation layer — CSS theme (`ui/assets/style.css`) and small HTML components (`ui/components.py`) used by `app.py` |
-| `cluster_defects.py` | Stage-1-only CLI (no LLM, no network) — quick offline duplicate report on `data/QualityEvents (1).csv` |
+| `ui/` | Presentation layer — the app itself (`ui/app.py`), CSS theme (`ui/assets/style.css`), small HTML components (`ui/components.py`) |
+| `capa_quality/cli.py` | Stage-1-only CLI (no LLM, no network) — quick offline duplicate report on `data/QualityEvents (1).csv` (`uv run capa-quality-cli`) |
 | `data/` | Sample export + generated reports |
 | `.env.example` | Template for the Gemini API key and model/UI settings — copy to `.env` (gitignored) |
 | `deploy.bat` | Windows: installs deps and starts the app on the host/port set in `.env` — copy the project folder to another machine, edit its `.env`, run this |
@@ -90,7 +90,7 @@ In the app itself:
 
 ## Running without an LLM
 
-`uv run python cluster_defects.py` runs Stage 1 only against
+`uv run capa-quality-cli` runs Stage 1 only against
 `data/QualityEvents (1).csv` and writes `data/duplicate_defect_groups.xlsx` —
 useful for a quick offline check or in an environment with no LLM access.
 

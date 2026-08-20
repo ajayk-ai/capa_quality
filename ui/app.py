@@ -9,7 +9,7 @@ from ui.components import callout, inject_css, render_footer, render_hero, secti
 
 st.set_page_config(
     page_title="CAPA Quality — Defect Standardizer",
-    page_icon="ui/assets/bulllogo.png",
+    page_icon="assets/bulllogo.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )

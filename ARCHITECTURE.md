@@ -50,8 +50,8 @@ flowchart LR
         UI[Streamlit UI<br/>upload · controls · tables · charts]
     end
 
-    subgraph Local["Local machine — streamlit run app.py"]
-        APP["app.py + ui/<br/>session state, filters, .xlsx export, CSS theme"]
+    subgraph Local["Local machine — streamlit run ui/app.py"]
+        APP["ui/app.py + ui/<br/>session state, filters, .xlsx export, CSS theme"]
         ENV[".env<br/>GEMINI_API_KEY / GEMINI_MODEL"]
         PIPE["capa_quality/pipeline.py"]
 
@@ -120,16 +120,16 @@ capa_quality/            # pure pipeline logic — no Streamlit, no UI concerns
     prompts.py                   # CLASSIFY_SYSTEM_PROMPT, VERIFY_SYSTEM_PROMPT
     llm_chains.py                 # Stage 2 + Stage 3: LangChain chains, llm_standardize(), verify_glossary()
     pipeline.py                    # run_hybrid_pipeline() — orchestrates 1 → 1b → 2 → 3
-ui/                       # presentation-only helpers used by app.py
+    cli.py                         # Stage-1-only CLI (no LLM, no network) — capa-quality-cli console script
+ui/                       # the Streamlit app + its presentation layer
+    app.py                    # Streamlit entry point — wires sidebar controls to run_hybrid_pipeline()
     assets/style.css          # theme (no external CDN — corporate network is locked down)
     components.py              # inject_css(), render_hero(), section_title(), callout()
-app.py                    # Streamlit entry point — wires sidebar controls to run_hybrid_pipeline()
-cluster_defects.py        # Stage-1-only CLI (no LLM, no network)
 ```
 
 `capa_quality/` has no Streamlit import anywhere in it — the pipeline is fully
 usable from a plain script or notebook (`from capa_quality import
-run_hybrid_pipeline`), which is what `cluster_defects.py` and the smoke tests
+run_hybrid_pipeline`), which is what `capa_quality/cli.py` and the smoke tests
 do.
 
 ### Stage 1 — offline candidate clustering (`capa_quality/clustering.py`)
@@ -345,11 +345,10 @@ transport LangChain's Google integration uses underneath. **If you're not
 behind a proxy that MITMs TLS, this is a no-op** — the OS trust store still
 validates real Google certificates correctly.
 
-## Streamlit app (`app.py` + `ui/`)
+## Streamlit app (`ui/app.py`)
 
-`app.py` is a thin presentation layer over `capa_quality.run_hybrid_pipeline`;
-`ui/` holds everything about *how it looks* so `app.py` stays about *what it
-does*:
+`ui/app.py` is a thin presentation layer over `capa_quality.run_hybrid_pipeline`;
+`ui/` holds the app and everything about *how it looks*:
 
 - `ui/assets/style.css` — a self-contained theme (CSS variables, hero banner,
   card sections, restyled native Streamlit widgets). No external font/CDN
@@ -359,7 +358,7 @@ does*:
   per page load; `render_hero()`, `section_title()`, and `callout()` are thin
   `st.markdown(..., unsafe_allow_html=True)` wrappers around small HTML
   snippets. All *interactive* state (widgets, session state, callbacks) stays
-  in native Streamlit calls in `app.py` — the HTML layer never owns state.
+  in native Streamlit calls in `ui/app.py` — the HTML layer never owns state.
 
 Flow: sidebar configuration (models, thresholds, Stage toggles, all defaulted
 from `capa_quality.config.Settings`) → file upload (CSV/XLSX) → column picker

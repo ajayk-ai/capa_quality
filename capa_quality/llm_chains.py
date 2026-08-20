@@ -7,21 +7,11 @@ from __future__ import annotations
 
 import logging
 
-from capa_quality.config import get_settings
+from capa_quality.config import get_settings, inject_truststore, require_api_key
 from capa_quality.prompts import CLASSIFY_SYSTEM_PROMPT, VERIFY_SYSTEM_PROMPT
 from capa_quality.schemas import ClassificationBatch, MergeBatch
 
 logger = logging.getLogger(__name__)
-
-
-def _require_api_key() -> str:
-    settings = get_settings()
-    if not settings.api_key_configured:
-        raise RuntimeError(
-            "GEMINI_API_KEY is not set. Copy .env.example to .env and add your key "
-            "(https://aistudio.google.com/apikey)."
-        )
-    return settings.gemini_api_key
 
 
 def _build_chat_model(model_name: str, api_key: str, temperature: float = 0.0):
@@ -74,11 +64,9 @@ def llm_standardize(
     resolved into a useful hint — it's appended to item i's prompt text
     pointing at j's already-assigned group, for the model to accept or reject.
     """
-    import truststore
-    truststore.inject_into_ssl()
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    api_key = _require_api_key()
+    api_key = require_api_key()
     settings = get_settings()
     primary = model or settings.gemini_model
     fallbacks = fallback_models if fallback_models is not None else settings.gemini_fallback_models
@@ -187,11 +175,10 @@ def verify_glossary(
     if len(distinct) <= 1:
         return llm_results
 
-    import truststore
-    truststore.inject_into_ssl()
+    inject_truststore()
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    api_key = _require_api_key()
+    api_key = require_api_key()
     settings = get_settings()
     primary = model or settings.gemini_verify_model
     fallbacks = fallback_models if fallback_models is not None else settings.gemini_verify_fallback_models

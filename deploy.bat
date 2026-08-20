@@ -64,6 +64,6 @@ if "%GEMINI_API_KEY%"=="" (
 
 REM --- 5. Launch Streamlit bound to the configured host/port ---------------
 echo [INFO] Starting app on %APP_HOST%:%APP_PORT% ...
-uv run streamlit run app.py --server.address=%APP_HOST% --server.port=%APP_PORT% --server.headless true
+uv run streamlit run ui/app.py --server.address=%APP_HOST% --server.port=%APP_PORT% --server.headless true
 
 endlocal
