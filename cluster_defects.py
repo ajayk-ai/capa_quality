@@ -1,13 +1,13 @@
 """
 Classical-only (no LLM, no network) duplicate detection over Event Description
-text — Stage 1 of the hybrid pipeline in defect_pipeline.py, run standalone.
+text — Stage 1 of the hybrid pipeline in capa_quality/, run standalone.
 
 For the full hybrid pipeline (adds Gemini-standardized descriptions and a
 filterable UI), run: streamlit run app.py
 """
 import pandas as pd
 
-from defect_pipeline import classical_cluster, pick_representative
+from capa_quality import classical_cluster, pick_representative
 
 
 def main():

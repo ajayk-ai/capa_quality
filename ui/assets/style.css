@@ -1,0 +1,165 @@
+/* CAPA Quality — Defect Standardizer: professional theme.
+   No external font/CDN calls (the app runs behind a locked-down corporate
+   network) — everything here is a system font stack + inline SVG/CSS only. */
+
+:root {
+    --cq-bg: #f4f6fb;
+    --cq-surface: #ffffff;
+    --cq-border: #e2e6f0;
+    --cq-ink: #1c2333;
+    --cq-muted: #667085;
+    --cq-primary: #2f4bd6;
+    --cq-primary-dark: #1f34a8;
+    --cq-primary-soft: #eef1fd;
+    --cq-accent: #14b8a6;
+    --cq-warn: #b45309;
+    --cq-radius: 14px;
+    --cq-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+html, body, [class*="css"] {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.stApp {
+    background: var(--cq-bg);
+}
+
+/* ---- Hero banner ------------------------------------------------------- */
+.cq-hero {
+    background: linear-gradient(135deg, var(--cq-primary) 0%, var(--cq-primary-dark) 100%);
+    border-radius: var(--cq-radius);
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    color: #ffffff;
+    box-shadow: var(--cq-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.cq-hero-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cq-hero-sub {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 640px;
+    margin: 0;
+    line-height: 1.5;
+}
+.cq-hero-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.cq-pill {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* ---- Section / card wrappers ------------------------------------------- */
+.cq-section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--cq-ink);
+    margin: 4px 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cq-card {
+    background: var(--cq-surface);
+    border: 1px solid var(--cq-border);
+    border-radius: var(--cq-radius);
+    padding: 18px 20px;
+    box-shadow: var(--cq-shadow);
+    margin-bottom: 16px;
+}
+.cq-callout {
+    background: var(--cq-primary-soft);
+    border: 1px solid #d6ddf9;
+    border-left: 4px solid var(--cq-primary);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    color: var(--cq-ink);
+    line-height: 1.55;
+}
+.cq-footer {
+    text-align: center;
+    color: var(--cq-muted);
+    font-size: 0.8rem;
+    padding: 18px 0 6px 0;
+}
+
+/* ---- Native Streamlit widget restyling --------------------------------- */
+[data-testid="stMetric"] {
+    background: var(--cq-surface);
+    border: 1px solid var(--cq-border);
+    border-radius: 12px;
+    padding: 14px 16px 10px 16px;
+    box-shadow: var(--cq-shadow);
+}
+[data-testid="stMetricLabel"] {
+    color: var(--cq-muted);
+    font-weight: 600;
+}
+[data-testid="stMetricValue"] {
+    color: var(--cq-ink);
+}
+
+section[data-testid="stFileUploaderDropzone"] {
+    background: var(--cq-surface);
+    border: 1.5px dashed #b9c2e8;
+    border-radius: var(--cq-radius);
+}
+
+.stButton > button, .stDownloadButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid var(--cq-border);
+}
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
+    background: var(--cq-primary);
+    border: none;
+    box-shadow: 0 4px 14px rgba(47, 75, 214, 0.28);
+}
+.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
+    background: var(--cq-primary-dark);
+}
+
+div[data-testid="stExpander"] {
+    background: var(--cq-surface);
+    border: 1px solid var(--cq-border);
+    border-radius: 12px;
+    box-shadow: var(--cq-shadow);
+}
+
+section[data-testid="stSidebar"] {
+    background: var(--cq-surface);
+    border-right: 1px solid var(--cq-border);
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--cq-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+hr, [data-testid="stDivider"] {
+    border-color: var(--cq-border) !important;
+}
