@@ -20,6 +20,17 @@ def _image_data_uri(filename: str) -> str:
     return f"data:image/png;base64,{payload}"
 
 
+def page_icon_path() -> str:
+    """Absolute path to the bull logo, for `st.set_page_config(page_icon=...)`.
+
+    Streamlit resolves a bare relative string against the process's current
+    working directory, not this module's location — which breaks depending on
+    where `streamlit run` was launched from (e.g. `deploy.bat` runs from the
+    project root, not `ui/`). An absolute path removes that ambiguity.
+    """
+    return str(_ASSETS_DIR / "bulllogo.png")
+
+
 def inject_css() -> None:
     css = (_ASSETS_DIR / "style.css").read_text(encoding="utf-8")
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)

@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = Field(default="gemini-embedding-001", alias="GEMINI_EMBEDDING_MODEL")
     embedding_similarity_threshold: float = Field(default=0.90, alias="EMBEDDING_SIMILARITY_THRESHOLD")
 
+    # Stage 2 — seed the glossary with capa_quality/taxonomy.py's starting
+    # categories before batch 1, instead of the model inventing names for
+    # common defect types from an empty glossary.
+    seed_taxonomy: bool = Field(default=True, alias="SEED_TAXONOMY")
+
     # App server
     app_host: str = Field(default="0.0.0.0", alias="APP_HOST")
     app_port: int = Field(default=8501, alias="APP_PORT")

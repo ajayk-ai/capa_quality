@@ -101,10 +101,10 @@ flowchart TD
     F2 --> G["Gemini batch 1<br/>+ empty glossary<br/>+ embedding hints (advisory only)"]
     G --> H[Gemini batch 2<br/>+ glossary from batch 1]
     H --> I[Gemini batch N<br/>+ glossary from batches 1..N-1<br/>primary model, escalating fallback chain on error]
-    I --> J[group_key / standard_description<br/>sub_group_key / sub_phenomenon<br/>per representative]
+    I --> J[group_key / phenomenon_group<br/>sub_group_key / sub_phenomenon_group<br/>per representative]
     J --> J2[Stage 3: verification pass<br/>stronger model audits full glossary<br/>for cross-batch duplicate group_keys]
     J2 --> K[broadcast back to every row<br/>via its candidate-group id]
-    K --> L[annotated DataFrame:<br/>+Standard Description +Sub Phenomena<br/>+Defect Group Key +Sub Phenomenon Key]
+    K --> L[annotated DataFrame:<br/>+Phenomenon Group +Sub Phenomenon Group<br/>+Phenomenon Group Key +Sub Phenomenon Group Key]
     L --> M[Streamlit: Pareto charts,<br/>drill-down, filters, .xlsx export]
 ```
 
@@ -214,9 +214,20 @@ per call, configurable). Each call includes:
 - a system prompt defining the two-level classification task and its rules
   (see below)
 - the **glossary of every group already created in earlier batches** — both
-  phenomenon-level (`group_key → standard_description`) and sub-phenomenon
-  level (`sub_group_key → (parent group_key, sub_phenomenon)`)
+  phenomenon-level (`group_key → phenomenon_group`) and sub-phenomenon
+  level (`sub_group_key → (parent group_key, sub_phenomenon_group)`)
 - the new batch's items, indexed, with any Stage 1b embedding hint appended
+
+**Taxonomy seeding.** Batch 1's phenomenon glossary doesn't start empty —
+`capa_quality/taxonomy.py`'s `SEED_PHENOMENON_TAXONOMY` (real category names
+mined from a Bullmachine quality export) is loaded into it first, so the
+model reuses real, already-in-use category names from the very first call
+instead of inventing its own wording for common defect types cold. This is
+seeding, not a constraint: the prompt explicitly tells the model to name
+something plainly from the file's own text whenever it doesn't fit a seeded
+category, so it stays dynamic across genuinely different product lines or
+description styles. Toggle with `SEED_TAXONOMY` in `.env`; edit
+`capa_quality/taxonomy.py` directly to swap in a real CAPA master list.
 
 Output is constrained with a Pydantic `response_schema` — via LangChain's
 `ChatGoogleGenerativeAI.with_structured_output(ClassificationBatch)`, where
@@ -249,9 +260,9 @@ batch's results.
 {
   "index": 0,
   "group_key": "wrong_weld_position",
-  "standard_description": "Wrong weld position",
+  "phenomenon_group": "Wrong weld position",
   "sub_group_key": "oil_tank_flange_nipple_weld",
-  "sub_phenomenon": "Oil tank flange nipple — wrong weld position"
+  "sub_phenomenon_group": "Oil tank flange nipple — wrong weld position"
 }
 ```
 
@@ -262,17 +273,17 @@ keys for the same concept in batch 3 that it already named differently in
 batch 1. Stage 3 below is the backstop for when this still happens.
 
 **Two-level design.** An earlier single-level version asked the model for
-just one `standard_description` per group. In practice the model (correctly,
+just one `phenomenon_group` per group. In practice the model (correctly,
 by its own instructions) merged different *components* that shared the same
 defect type — "wrong weld position" ended up covering camera mount brackets,
 engine mounts, and oil tank flange nipples alike, which is too coarse for
 root-cause work even though it's a fine Pareto category. The fix was to make
 the classification explicitly two-level in the prompt and schema:
 
-- **Phenomenon** (`group_key`/`standard_description`) — reuse across
+- **Phenomenon** (`group_key`/`phenomenon_group`) — reuse across
   components; this is the axis for a high-level "what kind of defect is most
   common" view.
-- **Sub-phenomenon** (`sub_group_key`/`sub_phenomenon`) — component-scoped;
+- **Sub-phenomenon** (`sub_group_key`/`sub_phenomenon_group`) — component-scoped;
   two items only share a sub-phenomenon if they're the same defect on the
   same part. This is the axis for "which specific recurring issue needs a
   CAPA."
@@ -291,14 +302,14 @@ the mechanism that keeps LLM calls bounded by the number of candidate groups
 ### Stage 3 — glossary verification pass (`verify_glossary`)
 
 Once every batch is done, the run has produced some number of distinct
-`group_key → standard_description` pairs — potentially with duplicates,
+`group_key → phenomenon_group` pairs — potentially with duplicates,
 because Stage 2's glossary is only ever the *prefix* seen so far: batch 5 has
 no way to know batch 40 independently invented a differently-worded key for
 the same phenomenon. Stage 3 makes one more call — over the compact list of
 distinct keys, not the raw rows, so it stays cheap regardless of file size —
 asking a stronger model (`GEMINI_VERIFY_MODEL`, default `gemini-pro-latest`)
 to flag which keys are true duplicates of another key already in the list.
-Approved merges are applied by remapping `group_key`/`standard_description`
+Approved merges are applied by remapping `group_key`/`phenomenon_group`
 across every affected row; a failed verification call just leaves the
 unverified glossary in place rather than failing the run (`ENABLE_VERIFICATION`
 toggles it off entirely). It's currently scoped to the phenomenon level only
@@ -312,10 +323,10 @@ so it reads naturally beside the raw description):
 
 | Column | Level | Example |
 |---|---|---|
-| `Standard Description` | phenomenon (broad) | `Wrong weld position` |
-| `Sub Phenomena` | sub-phenomenon (specific) | `Oil tank flange nipple — wrong weld position` |
-| `Defect Group Key` | phenomenon, machine-readable | `wrong_weld_position` |
-| `Sub Phenomenon Key` | sub-phenomenon, machine-readable | `oil_tank_flange_nipple_weld` |
+| `Phenomenon Group` | phenomenon (broad) | `Wrong weld position` |
+| `Sub Phenomenon Group` | sub-phenomenon (specific) | `Oil tank flange nipple — wrong weld position` |
+| `Phenomenon Group Key` | phenomenon, machine-readable | `wrong_weld_position` |
+| `Sub Phenomenon Group Key` | sub-phenomenon, machine-readable | `oil_tank_flange_nipple_weld` |
 
 The `*_Key` columns exist so downstream tooling (a BI dashboard, a second
 pipeline run appending to a growing dataset) has a stable join key that
@@ -366,8 +377,8 @@ for the text field (defaults to `Event Description` when present, otherwise
 the first column) → run button (disabled until `GEMINI_API_KEY` is set) →
 results: row/phenomenon/sub-phenomenon count metrics, a phenomenon-level
 Pareto chart + table, a drill-down selector that filters the sub-phenomena
-Pareto to one chosen phenomenon, multi-column filtering (`Standard
-Description`, `Sub Phenomena`, plus any other low-cardinality column in the
+Pareto to one chosen phenomenon, multi-column filtering (`Phenomenon
+Group`, `Sub Phenomenon Group`, plus any other low-cardinality column in the
 source file), and an `.xlsx` export with three sheets (tagged rows,
 phenomenon Pareto, sub-phenomenon Pareto). State is held in
 `st.session_state.result_df` so filtering/exporting doesn't re-run the (paid,

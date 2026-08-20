@@ -10,6 +10,7 @@ import logging
 from capa_quality.config import get_settings, inject_truststore, require_api_key
 from capa_quality.prompts import CLASSIFY_SYSTEM_PROMPT, VERIFY_SYSTEM_PROMPT
 from capa_quality.schemas import ClassificationBatch, MergeBatch
+from capa_quality.taxonomy import SEED_PHENOMENON_TAXONOMY
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +50,8 @@ def llm_standardize(
     embedding_neighbors: list[tuple[int, float] | None] | None = None,
 ) -> list[dict]:
     """representatives: list of candidate-group representative strings.
-    Returns: list of {"group_key", "standard_description", "sub_group_key",
-    "sub_phenomenon"} aligned 1:1 with `representatives`.
+    Returns: list of {"group_key", "phenomenon_group", "sub_group_key",
+    "sub_phenomenon_group"} aligned 1:1 with `representatives`.
 
     A batch that fails on every model in the fallback chain, or an item with
     a malformed/out-of-range/duplicate index, is logged and falls back to an
@@ -64,6 +65,7 @@ def llm_standardize(
     resolved into a useful hint — it's appended to item i's prompt text
     pointing at j's already-assigned group, for the model to accept or reject.
     """
+    inject_truststore()
     from langchain_core.messages import HumanMessage, SystemMessage
 
     api_key = require_api_key()
@@ -74,7 +76,11 @@ def llm_standardize(
     chain = _structured_chain(models, ClassificationBatch, api_key)
 
     results: list[dict | None] = [None] * len(representatives)
-    glossary: dict[str, str] = {}
+    # Pre-load batch 1's glossary with Bullmachine's standard categories
+    # (capa_quality/taxonomy.py) instead of starting empty — grounds the
+    # model in real, already-used category names from the first call instead
+    # of it inventing wording for common defect types cold, batch by batch.
+    glossary: dict[str, str] = dict(SEED_PHENOMENON_TAXONOMY) if settings.seed_taxonomy else {}
     sub_glossary: dict[str, tuple[str, str]] = {}
 
     n_batches = (len(representatives) + batch_size - 1) // batch_size
@@ -100,7 +106,7 @@ def llm_standardize(
                     if neighbor_gid < gid and neighbor_result is not None:
                         hint = (
                             f" [embedding hint: {score:.2f} similar to existing group "
-                            f"'{neighbor_result['group_key']}' ({neighbor_result['standard_description']!r}, "
+                            f"'{neighbor_result['group_key']}' ({neighbor_result['phenomenon_group']!r}, "
                             f"from: {representatives[neighbor_gid]!r})]"
                         )
             return f"{local_i}: {text}{hint}"
@@ -138,12 +144,12 @@ def llm_standardize(
             gid = start + item.index
             results[gid] = {
                 "group_key": item.group_key,
-                "standard_description": item.standard_description,
+                "phenomenon_group": item.phenomenon_group,
                 "sub_group_key": item.sub_group_key,
-                "sub_phenomenon": item.sub_phenomenon,
+                "sub_phenomenon_group": item.sub_phenomenon_group,
             }
-            glossary[item.group_key] = item.standard_description
-            sub_glossary[item.sub_group_key] = (item.group_key, item.sub_phenomenon)
+            glossary[item.group_key] = item.phenomenon_group
+            sub_glossary[item.sub_group_key] = (item.group_key, item.sub_phenomenon_group)
 
         if progress_cb:
             progress_cb(end, len(representatives))
@@ -152,9 +158,9 @@ def llm_standardize(
         if r is None:
             results[i] = {
                 "group_key": f"ungrouped_{i}",
-                "standard_description": representatives[i],
+                "phenomenon_group": representatives[i],
                 "sub_group_key": f"ungrouped_{i}",
-                "sub_phenomenon": representatives[i],
+                "sub_phenomenon_group": representatives[i],
             }
 
     return results  # type: ignore[return-value]
@@ -171,7 +177,7 @@ def verify_glossary(
     glossary is kept rather than failing the run."""
     distinct: dict[str, str] = {}
     for r in llm_results:
-        distinct.setdefault(r["group_key"], r["standard_description"])
+        distinct.setdefault(r["group_key"], r["phenomenon_group"])
     if len(distinct) <= 1:
         return llm_results
 
@@ -215,6 +221,6 @@ def verify_glossary(
         canon = resolve(r["group_key"])
         r["group_key"] = canon
         if canon in canonical_desc:
-            r["standard_description"] = canonical_desc[canon]
+            r["phenomenon_group"] = canonical_desc[canon]
 
     return llm_results

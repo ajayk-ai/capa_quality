@@ -39,7 +39,7 @@ from capa_quality.llm_chains import llm_standardize, verify_glossary
 
 logger = logging.getLogger(__name__)
 
-NEW_COLUMNS = ["Standard Description", "Sub Phenomena", "Defect Group Key", "Sub Phenomenon Key"]
+NEW_COLUMNS = ["Phenomenon Group", "Sub Phenomenon Group", "Phenomenon Group Key", "Sub Phenomenon Group Key"]
 
 
 def run_hybrid_pipeline(
@@ -55,9 +55,9 @@ def run_hybrid_pipeline(
     verify_model: str | None = None,
 ) -> pd.DataFrame:
     """Adds phenomenon-level and sub-phenomenon-level columns to a copy of df:
-    'Standard Description' / 'Defect Group Key' (broad defect type, e.g. "Wrong weld
-    position") and 'Sub Phenomena' / 'Sub Phenomenon Key' (specific component + defect,
-    e.g. "Engine mount bolt hole — wrong weld position")."""
+    'Phenomenon Group' / 'Phenomenon Group Key' (broad defect type, e.g. "Wrong weld
+    position") and 'Sub Phenomenon Group' / 'Sub Phenomenon Group Key' (specific
+    component + defect, e.g. "Engine mount bolt hole — wrong weld position")."""
     collisions = [c for c in NEW_COLUMNS if c in df.columns]
     if collisions:
         raise ValueError(
@@ -108,10 +108,10 @@ def run_hybrid_pipeline(
     for pos, row_idx in enumerate(idx_list):
         gid = row_group_id[pos]
         info = gid_to_llm[gid]
-        df.at[row_idx, "Standard Description"] = info["standard_description"]
-        df.at[row_idx, "Sub Phenomena"] = info["sub_phenomenon"]
-        df.at[row_idx, "Defect Group Key"] = info["group_key"]
-        df.at[row_idx, "Sub Phenomenon Key"] = info["sub_group_key"]
+        df.at[row_idx, "Phenomenon Group"] = info["phenomenon_group"]
+        df.at[row_idx, "Sub Phenomenon Group"] = info["sub_phenomenon_group"]
+        df.at[row_idx, "Phenomenon Group Key"] = info["group_key"]
+        df.at[row_idx, "Sub Phenomenon Group Key"] = info["sub_group_key"]
 
     # place the new columns right after the source text column instead of at the end
     cols = [c for c in df.columns if c not in NEW_COLUMNS]

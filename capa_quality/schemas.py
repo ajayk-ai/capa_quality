@@ -7,9 +7,9 @@ from pydantic import BaseModel, Field
 class ClassifiedItem(BaseModel):
     index: int
     group_key: str
-    standard_description: str
+    phenomenon_group: str
     sub_group_key: str
-    sub_phenomenon: str
+    sub_phenomenon_group: str
 
 
 class ClassificationBatch(BaseModel):

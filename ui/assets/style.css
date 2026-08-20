@@ -91,14 +91,6 @@ html, body, [class*="css"] {
     align-items: center;
     gap: 8px;
 }
-.cq-card {
-    background: var(--cq-surface);
-    border: 1px solid var(--cq-border);
-    border-radius: var(--cq-radius);
-    padding: 18px 20px;
-    box-shadow: var(--cq-shadow);
-    margin-bottom: 16px;
-}
 .cq-callout {
     background: var(--cq-primary-soft);
     border: 1px solid #d6ddf9;
@@ -157,6 +149,17 @@ div[data-testid="stExpander"] {
     border: 1px solid var(--cq-border);
     border-radius: 12px;
     box-shadow: var(--cq-shadow);
+}
+
+/* Native bordered containers (st.container(border=True)) — used for every
+   card-like section instead of hand-rolled HTML divs, which Streamlit can't
+   actually nest widgets inside across separate st.markdown calls. */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: var(--cq-surface);
+    border-radius: var(--cq-radius) !important;
+    border-color: var(--cq-border) !important;
+    box-shadow: var(--cq-shadow);
+    margin-bottom: 16px;
 }
 
 section[data-testid="stSidebar"] {

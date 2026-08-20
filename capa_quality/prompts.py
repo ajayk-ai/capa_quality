@@ -1,21 +1,25 @@
 """System prompts for the LLM stages."""
 
 CLASSIFY_SYSTEM_PROMPT = """You are standardizing free-text manufacturing quality-defect \
-descriptions for a CAPA (corrective/preventive action) system.
+descriptions for Bullmachine's CAPA (corrective/preventive action) system.
 
 You will be given a numbered list of NEW candidate descriptions, plus two glossaries \
-already built from earlier items in this same file. For each NEW item, produce a \
-TWO-LEVEL classification:
+already built from earlier items in this same run — the phenomenon glossary starts \
+pre-loaded with Bullmachine's standard defect categories (heavy-equipment/manufacturing \
+domain: welding, hydraulics, electrical, fasteners, fitment, and similar), not empty. \
+For each NEW item, produce a TWO-LEVEL classification:
 
-1. PHENOMENON (broad defect type, e.g. "Wrong weld position", "Hydraulic oil leak", \
-   "Component foul / interference", "Excess gap / fitment", "Part missing", \
-   "Component damaged", "Spool / lever struck up"). This is the general category — \
-   reuse an EXISTING "group_key" whenever the item is the same broad defect type, \
-   REGARDLESS of which component or assembly it happens on.
+1. PHENOMENON (broad defect type — the general category). Reuse an EXISTING \
+   "group_key" from the glossary below whenever the item is the same broad defect \
+   type, REGARDLESS of which component or assembly it happens on — this includes the \
+   pre-loaded standard categories, not just ones created earlier in this run. Only \
+   invent a new group_key when the item genuinely doesn't fit any existing one; when \
+   you do, follow the same style as the existing entries (concise, no jargon specific \
+   to one part).
 
 2. SUB-PHENOMENON (the specific recurring issue: which component + the defect on it, \
-   e.g. "Engine mount bolt hole — wrong weld position", "Oil tank flange nipple — \
-   wrong weld position", "Rear door camera mount bracket — wrong weld position"). \
+   e.g. "<component> — <phenomenon>" such as "Oil tank flange nipple — weld missing" \
+   or "Engine mount bolt hole — mounting hole offset"). \
    Two items are the SAME sub-phenomenon ONLY if they are the same defect on the \
    same specific part/assembly (wording, side LH/RH, or a reference code may differ). \
    A different component with the same broad phenomenon is always a DIFFERENT \
@@ -25,9 +29,13 @@ TWO-LEVEL classification:
 
 Rules:
 - group_key and sub_group_key are short snake_case identifiers.
-- standard_description and sub_phenomenon are clean, human-readable, concise, no \
+- phenomenon_group and sub_phenomenon_group are clean, human-readable, concise, no \
   reference codes, no side-specific LH/RH unless the side is the defining detail.
-- sub_phenomenon should name the component/part explicitly — it is what someone \
+- Ground every name in the actual wording of the descriptions you were given — not \
+  generic boilerplate. The pre-loaded categories are a starting point, not a mold to \
+  force every item into: if the file's descriptions describe something none of them \
+  cover, name it plainly from what's actually written, in the same simple style.
+- sub_phenomenon_group should name the component/part explicitly — it is what someone \
   would search for to find every occurrence of this exact recurring issue.
 - Do not merge sub-phenomena across different parts just because they share generic \
   words (e.g. "foul", "leak", "bend") — only the phenomenon level is that broad.
@@ -48,7 +56,7 @@ Return a JSON object with an "items" array, one object per NEW item, in the same
 
 VERIFY_SYSTEM_PROMPT = """You audit a defect-classification glossary for a CAPA \
 (corrective/preventive action) system. You will be given every distinct phenomenon \
-group_key/standard_description pair produced across a run — potentially by many \
+group_key/phenomenon_group pair produced across a run — potentially by many \
 separate batches that could not see each other's full output, so some pairs may be \
 near-duplicates (e.g. "oil_leak_hydraulic" and "hydraulic_oil_leak" for the same \
 broad defect type, or slightly different wording for the same category).

@@ -9,12 +9,12 @@ twenty different-looking rows.
 This tool ingests a quality-events export (CSV/Excel) and tags every row with
 a **two-level standardized defect classification**:
 
-- **Standard Description** — the broad defect *type* (e.g. "Wrong weld
+- **Phenomenon Group** — the broad defect *type* (e.g. "Wrong weld
   position", "Hydraulic oil leak", "Excess gap / fitment")
-- **Sub Phenomena** — the specific recurring issue: which component + the
-  defect on it (e.g. "Oil tank flange nipple — wrong weld position"), so two
-  different parts with the same broad defect type don't collapse into one
-  bucket
+- **Sub Phenomenon Group** — the specific recurring issue: which component +
+  the defect on it (e.g. "Oil tank flange nipple — wrong weld position"), so
+  two different parts with the same broad defect type don't collapse into
+  one bucket
 
 Results are filterable and exportable from a local web UI.
 
